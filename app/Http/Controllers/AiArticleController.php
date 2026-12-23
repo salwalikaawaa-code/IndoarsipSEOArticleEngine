@@ -54,7 +54,7 @@ class AiArticleController extends ModuleCrudController
         try {
             $response = Http::withToken($apiKey)
                 ->connectTimeout(10)
-                ->timeout(60)
+                ->timeout(60)->retry(3, 1500, throw: false)
                 ->post('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', [
                     'model' => config('services.gemini.model', 'gemini-3.5-flash-lite'),
                     'messages' => [
