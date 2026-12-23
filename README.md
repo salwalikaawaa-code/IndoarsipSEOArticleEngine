@@ -8,7 +8,7 @@
 
 | Modul | Deskripsi |
 |---|---|
-| Autentikasi dan profil | Registrasi, login, reset password, logout, serta perubahan profil, password, dan penghapusan akun. |
+| Autentikasi dan profil | Login, reset password, logout, serta perubahan profil, password, dan penghapusan akun. Pendaftaran publik nonaktif; akun disiapkan oleh operator tepercaya. |
 | Dashboard | Navigasi ringkas ke seluruh modul konten dan ringkasan aplikasi statis. |
 | Product Knowledge | Penyimpanan informasi layanan secara manual atau dalam lampiran PDF/DOC/DOCX. |
 | Google Ads Keywords | Pengelolaan keyword, volume pencarian, competition, CPC, dan status; mendukung impor XLSX, XLS, dan CSV. |
@@ -86,8 +86,8 @@ php artisan migrate
 Tambahkan kredensial pada `.env`:
 
 ```env
-OPENAI_API_KEY=sk-your-api-key
-OPENAI_MODEL=gpt-4o-mini
+GEMINI_API_KEY=sk-your-api-key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Setelah mengubah environment, jalankan:
@@ -221,6 +221,7 @@ npm run build
 ## Keterbatasan saat ini
 
 - Belum ada role, permission, undangan, atau pemisahan data per pengguna.
+- Pendaftaran publik nonaktif; belum tersedia antarmuka untuk provisioning akun. Semua akun yang login tetap berbagi data aplikasi.
 - Verifikasi email belum sepenuhnya aktif karena model `User` belum mengimplementasikan `MustVerifyEmail`.
 - Belum ada workflow approval, penyimpanan riwayat percakapan AI, atau approval publikasi.
 - Belum ada pemeriksaan skor SEO, validasi slug unik, atau penerbitan ke CMS.

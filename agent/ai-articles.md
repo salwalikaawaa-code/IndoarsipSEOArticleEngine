@@ -6,7 +6,7 @@ Modul menyediakan chat untuk tanya-jawab dan bantuan menyusun atau merevisi arti
 
 ## Cara menggunakan
 
-1. Tambahkan Secret API key OpenAI yang valid pada `OPENAI_API_KEY` di `.env` (umumnya diawali `sk-`; teks contoh, key yang disamarkan dengan `...`, atau key dari penyedia lain tidak diterima). Model dapat diubah dengan `OPENAI_MODEL` (default `gpt-4o-mini`). Setelah mengubah konfigurasi, jalankan `php artisan config:clear`.
+1. Tambahkan Secret API key OpenAI yang valid pada `GEMINI_API_KEY` di `.env` (umumnya diawali `sk-`; teks contoh, key yang disamarkan dengan `...`, atau key dari penyedia lain tidak diterima). Model dapat diubah dengan `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Setelah mengubah konfigurasi, jalankan `php artisan config:clear`.
 2. Dari dashboard pilih **AI Article Engine**, lalu **Chat dengan AI**.
 3. Ajukan pertanyaan atau minta bantuan membuat kerangka, artikel, maupun revisi. Percakapan lanjutan memakai konteks chat selama halaman tetap terbuka.
 4. Pada jawaban yang ingin dipakai sebagai artikel, isi judul dan keyword opsional lalu pilih **Simpan jawaban sebagai draft**. Draft muncul di daftar modul dan dapat diubah.
@@ -62,7 +62,7 @@ sequenceDiagram
 
 - Route/controller/model: `routes/web.php`, `app/Http/Controllers/AiArticleController.php`, `app/Models/AiArticle.php`.
 - View chat dan CRUD: `resources/views/ai-articles/chat.blade.php`, `resources/views/modules/`.
-- Konfigurasi provider: `config/services.php` dan `.env` (`OPENAI_API_KEY`, `OPENAI_MODEL`).
+- Konfigurasi provider: `config/services.php` dan `.env` (`GEMINI_API_KEY`, `GEMINI_MODEL`).
 - Skema: tabel `ai_articles` pada migrasi `create_content_module_tables`.
 - Tes chat, validasi provider, dan simpan draft: `tests/Feature/AiArticleChatTest.php`; tes CRUD dan transfer ke SEO: `tests/Feature/ContentModuleCrudTest.php`.
 - AI eksternal berbiaya dan memerlukan kredensial penyedia yang sah; tes memakai HTTP fake dan tidak menghubungi layanan eksternal.

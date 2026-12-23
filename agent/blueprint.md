@@ -23,7 +23,7 @@ Dokumen ini menjadi konteks kerja wajib bagi agent. Aturan untuk membaca dan mem
 
 ### Aktor dan batas akses
 
-Saat ini ada satu jenis aktor operasional: pengguna yang sudah login. Belum ada role, permission, pemilik record, maupun pemisahan data per pengguna. Record modul dapat dikelola oleh setiap pengguna yang lolos middleware.
+Saat ini ada satu jenis aktor operasional: pengguna yang sudah login. Pendaftaran publik dinonaktifkan; akun harus disiapkan oleh operator tepercaya. Belum ada role, permission, pemilik record, maupun pemisahan data per pengguna. Record modul dapat dikelola oleh setiap pengguna yang lolos middleware.
 
 Route memakai middleware `verified`, tetapi model `User` saat ini tidak mengimplementasikan `MustVerifyEmail`. Karena itu middleware Laravel tidak benar-benar mewajibkan verifikasi untuk model ini. Route verifikasi sudah tersedia, namun perilaku end-to-end verifikasi perlu dianggap belum terjamin.
 
@@ -31,7 +31,7 @@ Route memakai middleware `verified`, tetapi model `User` saat ini tidak mengimpl
 
 | Modul | Route utama | Data yang dikelola | Kondisi implementasi |
 |---|---|---|---|
-| Autentikasi | `/login`, `/register`, reset password | Akun dan sesi | Breeze; pendaftaran, login, logout, reset tersedia. |
+| Autentikasi | `/login`, reset password | Akun dan sesi | Breeze; login, logout, dan reset tersedia. Pendaftaran publik dinonaktifkan; akun dibuat oleh operator tepercaya. |
 | Dashboard | `/dashboard` | Tidak ada data ringkasan tersimpan | Menu, alur, dan status aplikasi "Aktif" ditampilkan; status ringkasan bersifat statis dan bukan hasil pemeriksaan database atau kondisi layanan. |
 | Profil akun | `/profile` | Nama, email, password, akun pengguna | Ubah profil/password dan hapus akun. |
 | Product Knowledge | `/product-knowledge` | Nama layanan, deskripsi, manfaat, keyword, dokumen | Input manual atau unggah PDF/DOC/DOCX. Teks dokumen tidak diekstrak otomatis. |
@@ -48,7 +48,7 @@ Article references memiliki foreign key opsional ke foto Image Suggestions dan S
 
 ### 4.1 Persiapan akun dan akses
 
-1. Pengguna mendaftar atau menggunakan akun yang tersedia.
+1. Operator tepercaya menyiapkan akun pengguna; aplikasi tidak menyediakan pendaftaran publik.
 2. Pengguna login; autentikasi menerapkan pembatasan percobaan login.
 3. Setelah login, aplikasi mengarahkan pengguna ke dashboard. Halaman modul memerlukan autentikasi.
 4. Pengguna dapat mengelola profil, mengganti password, atau menghapus akun setelah memasukkan password saat ini.
@@ -119,7 +119,7 @@ Format impor ini berasal dari implementasi saat ini; template contoh yang resmi 
 - Gambar dibatasi JPG/JPEG, PNG, GIF, WEBP, maksimal 5 MB. Dokumen Product Knowledge dibatasi PDF/DOC/DOCX, maksimal 10 MB.
 - Penghapusan record gambar/dokumen juga mencoba menghapus berkas lokal; kegagalan hapus berkas dicatat sebagai warning.
 - Dashboard berisi ringkasan statis, termasuk status aplikasi "Aktif", bukan agregasi database atau pemeriksaan kondisi layanan.
-- Integrasi AI chat memakai OpenAI Chat Completions dan memerlukan `OPENAI_API_KEY`; konfigurasi model dapat diatur dengan `OPENAI_MODEL`. Riwayat chat tidak dipersistenkan dan jawaban AI tidak tersimpan sebagai draft sampai pengguna memilih menyimpannya.
+- Integrasi AI chat memakai OpenAI Chat Completions dan memerlukan `GEMINI_API_KEY`; konfigurasi model dapat diatur dengan `GEMINI_MODEL`. Riwayat chat tidak dipersistenkan dan jawaban AI tidak tersimpan sebagai draft sampai pengguna memilih menyimpannya.
 - Belum ada image search, pemeriksaan SEO otomatis, workflow approval, atau integrasi publish.
 
 ## 6. Milestone pengembangan ke depan (usulan)
@@ -133,7 +133,7 @@ Milestone berikut adalah rekomendasi bertahap, bukan komitmen scope atau fitur y
 
 ### M1 - Kejelasan akses dan kualitas data
 
-- Putuskan apakah pendaftaran terbuka, siapa yang boleh mengelola data, serta apakah data perlu dipisah per pengguna/organisasi.
+- Tetapkan proses provisioning akun, siapa yang boleh mengelola data, serta apakah data perlu dipisah per pengguna/organisasi. Pendaftaran publik saat ini nonaktif; akun yang login tetap berbagi data.
 - Lengkapi strategi verifikasi email bila memang diwajibkan; definisikan role/permission bila dibutuhkan.
 - Tetapkan kosakata status editorial dan validasi unik/format yang benar-benar diperlukan.
 - **Selesai bila**: keputusan disetujui, aturan server dan UI konsisten, migrasi aman, dan tes akses/validasi mencakup skenario izin.

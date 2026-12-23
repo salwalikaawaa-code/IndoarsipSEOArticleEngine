@@ -16,7 +16,7 @@ class AiArticleController extends ModuleCrudController
     public function chat(): View
     {
         return view('ai-articles.chat', [
-            'aiConfigured' => filled($this->openAiApiKey()),
+            'aiConfigured' => filled($this->geminiApiKey()),
         ]);
     }
 
@@ -44,10 +44,10 @@ class AiArticleController extends ModuleCrudController
             ], 422);
         }
 
-        $apiKey = $this->openAiApiKey();
+        $apiKey = $this->geminiApiKey();
         if (! $apiKey) {
             return response()->json([
-                'message' => 'AI belum dikonfigurasi. Tambahkan OPENAI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.',
+                'message' => 'AI belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.',
             ], 503);
         }
 
@@ -55,8 +55,8 @@ class AiArticleController extends ModuleCrudController
             $response = Http::withToken($apiKey)
                 ->connectTimeout(10)
                 ->timeout(60)
-                ->post('https://api.openai.com/v1/chat/completions', [
-                    'model' => config('services.openai.model', 'gpt-4o-mini'),
+                ->post('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', [
+                    'model' => config('services.gemini.model', 'gemini-3.5-flash-lite'),
                     'messages' => [
                         [
                             'role' => 'system',
@@ -126,13 +126,12 @@ class AiArticleController extends ModuleCrudController
         return redirect()->route('seo-articles.create', ['ai_article_id' => $article->id]);
     }
 
-    private function openAiApiKey(): ?string
+    private function geminiApiKey(): ?string
     {
-        $apiKey = trim((string) config('services.openai.api_key'));
+        $apiKey = trim((string) config('services.gemini.api_key'));
         $lowerApiKey = strtolower($apiKey);
 
         if ($apiKey === ''
-            || ! str_starts_with($apiKey, 'sk-')
             || str_contains($apiKey, '...')
             || str_contains($lowerApiKey, 'api_key_kamu')
             || str_contains($lowerApiKey, 'your-api-key')

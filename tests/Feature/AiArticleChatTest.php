@@ -6,23 +6,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 it('shows the AI chat page to authenticated users', function () {
-    config(['services.openai.api_key' => null]);
+    config(['services.gemini.api_key' => null]);
     $this->actingAs(User::factory()->create());
 
     $this->get(route('ai-articles.chat'))
         ->assertOk()
         ->assertSee('Chat AI Artikel')
-        ->assertSee('OPENAI_API_KEY')
+        ->assertSee('GEMINI_API_KEY')
         ->assertSee('Konfigurasi API diperlukan');
 });
 
 it('sends chat history to the configured AI provider', function () {
     config([
-        'services.openai.api_key' => 'sk-test-key',
-        'services.openai.model' => 'test-model',
+        'services.gemini.api_key' => 'gemini-test-key',
+        'services.gemini.model' => 'test-model',
     ]);
     Http::fake([
-        'api.openai.com/v1/chat/completions' => Http::response([
+        'generativelanguage.googleapis.com/v1beta/openai/chat/completions' => Http::response([
             'choices' => [
                 ['message' => ['content' => 'Berikut ide artikelnya.']],
             ],
@@ -36,14 +36,14 @@ it('sends chat history to the configured AI provider', function () {
         ],
     ])->assertOk()->assertJsonPath('reply', 'Berikut ide artikelnya.');
 
-    Http::assertSent(fn (Request $request) => $request->url() === 'https://api.openai.com/v1/chat/completions'
-        && $request->hasHeader('Authorization', 'Bearer sk-test-key')
+    Http::assertSent(fn (Request $request) => $request->url() === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+        && $request->hasHeader('Authorization', 'Bearer gemini-test-key')
         && $request['model'] === 'test-model'
         && $request['messages'][1]['content'] === 'Bantu buat ide artikel.');
 });
 
 it('reports when the AI provider is not configured', function () {
-    config(['services.openai.api_key' => null]);
+    config(['services.gemini.api_key' => null]);
     $this->actingAs(User::factory()->create());
 
     $this->postJson(route('ai-articles.chat.message'), [
@@ -51,27 +51,12 @@ it('reports when the AI provider is not configured', function () {
             ['role' => 'user', 'content' => 'Halo'],
         ],
     ])->assertStatus(503)
-        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan OPENAI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
+        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
 });
 
-it('treats a non-OpenAI key value as unconfigured', function () {
-    config(['services.openai.api_key' => 'API_KEY_Indoarsip SEO Article Engine']);
-    $this->actingAs(User::factory()->create());
-
-    $this->get(route('ai-articles.chat'))
-        ->assertOk()
-        ->assertSee('Konfigurasi API diperlukan');
-
-    $this->postJson(route('ai-articles.chat.message'), [
-        'messages' => [
-            ['role' => 'user', 'content' => 'Halo'],
-        ],
-    ])->assertStatus(503)
-        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan OPENAI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
-});
 
 it('treats a masked API key as unconfigured', function () {
-    config(['services.openai.api_key' => 'sk-proj-...d7QA']);
+    config(['services.gemini.api_key' => 'sk-proj-...d7QA']);
     $this->actingAs(User::factory()->create());
 
     $this->postJson(route('ai-articles.chat.message'), [
@@ -79,11 +64,11 @@ it('treats a masked API key as unconfigured', function () {
             ['role' => 'user', 'content' => 'Halo'],
         ],
     ])->assertStatus(503)
-        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan OPENAI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
+        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
 });
 
 it('treats placeholder API keys as unconfigured', function () {
-    config(['services.openai.api_key' => 'sk-proj-API_KEY_KAMU']);
+    config(['services.gemini.api_key' => 'sk-proj-API_KEY_KAMU']);
     $this->actingAs(User::factory()->create());
 
     $this->get(route('ai-articles.chat'))
@@ -95,11 +80,11 @@ it('treats placeholder API keys as unconfigured', function () {
             ['role' => 'user', 'content' => 'Halo'],
         ],
     ])->assertStatus(503)
-        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan OPENAI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
+        ->assertJsonPath('message', 'AI belum dikonfigurasi. Tambahkan GEMINI_API_KEY pada file .env lalu muat ulang konfigurasi aplikasi.');
 });
 
 it('rejects invalid chat message order', function () {
-    config(['services.openai.api_key' => 'sk-test-key']);
+    config(['services.gemini.api_key' => 'gemini-test-key']);
     $this->actingAs(User::factory()->create());
 
     $this->postJson(route('ai-articles.chat.message'), [
@@ -111,9 +96,9 @@ it('rejects invalid chat message order', function () {
 });
 
 it('reports provider errors without exposing provider response details', function () {
-    config(['services.openai.api_key' => 'sk-test-key']);
+    config(['services.gemini.api_key' => 'gemini-test-key']);
     Http::fake([
-        'api.openai.com/v1/chat/completions' => Http::response([
+        'generativelanguage.googleapis.com/v1beta/openai/chat/completions' => Http::response([
             'error' => ['message' => 'Sensitive provider response'],
         ], 401),
     ]);

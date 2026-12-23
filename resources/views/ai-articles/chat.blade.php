@@ -13,7 +13,7 @@
 
         @unless ($aiConfigured)
             <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-                Tambahkan <code class="rounded bg-amber-100 px-1">OPENAI_API_KEY</code> ke file <code class="rounded bg-amber-100 px-1">.env</code>, lalu jalankan <code class="rounded bg-amber-100 px-1">php artisan config:clear</code> agar chat AI dapat digunakan.
+                Tambahkan <code class="rounded bg-amber-100 px-1">GEMINI_API_KEY</code> ke file <code class="rounded bg-amber-100 px-1">.env</code>, lalu jalankan <code class="rounded bg-amber-100 px-1">php artisan config:clear</code> agar chat AI dapat digunakan.
             </div>
         @endunless
 
